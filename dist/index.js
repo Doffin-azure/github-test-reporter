@@ -241350,7 +241350,7 @@ ${fenceAssertionCode("diff", diff)}`;
 // src/handlebars/helpers/assertion-values.ts
 init_cjs_globals();
 var junitValues = /^([^\n]*? ==> )?(expected: <[^\n]*?>) (but was: <[^\n]*>)$/;
-var xunitFailure = /^Assert\.(?:Equal|True)\(\) Failure(?::|$)/;
+var xunitFailure = /^Assert\.(?:Equal|True|False)\(\) Failure(?::|$)/;
 function formatAssertionValues(lines) {
   const first = lines.findIndex((line) => line.trim() !== "");
   if (first === -1) return void 0;
