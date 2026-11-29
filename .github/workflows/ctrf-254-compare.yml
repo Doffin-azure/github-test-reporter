@@ -1,5 +1,5 @@
-name: CTRF xUnit Assert.False Verification
-run-name: Compare Assert.False highlighting on a local xUnit report
+name: CTRF xUnit Comparison Verification
+run-name: Compare xUnit highlighting on locally generated results
 
 on:
   workflow_dispatch:
@@ -17,20 +17,20 @@ jobs:
         run: sha256sum ctrf-254-xunit-false-local.json > xunit-input.sha256
       - name: Show before report
         id: before
-        uses: Doffin-azure/github-test-reporter@c43428267821cbb11c7a74b7284753a88bf31266
-        with:
-          report-path: './ctrf-254-xunit-false-local.json'
-          failed-folded-report: true
-          annotate: false
-          title: 'Before - Assert.Equal and Assert.True'
-      - name: Show after report
-        id: after
         uses: Doffin-azure/github-test-reporter@d0c12c8338a3cd352b2eef6383c0cd7d8298ec87
         with:
           report-path: './ctrf-254-xunit-false-local.json'
           failed-folded-report: true
           annotate: false
-          title: 'After - includes Assert.False'
+          title: 'Before - selected xUnit methods'
+      - name: Show after report
+        id: after
+        uses: Doffin-azure/github-test-reporter@a218e1dd168ddb6c9bcdf5bc01cde20ce2cdb0f9
+        with:
+          report-path: './ctrf-254-xunit-false-local.json'
+          failed-folded-report: true
+          annotate: false
+          title: 'After - xUnit comparison fields'
       - name: Check both reports
         env:
           BEFORE: ${{ steps.before.outputs.summary }}
@@ -38,13 +38,24 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum --check xunit-input.sha256
-          grep -Fq '<pre><code>Assert.False() Failure' <<< "$BEFORE"
-          grep -Fxq -- '- Expected: False' <<< "$AFTER"
-          grep -Fxq -- '+ Actual:   True' <<< "$AFTER"
+          test "$(grep -Fxc '```diff' <<< "$BEFORE")" -eq 4
+          test "$(grep -Fxc '```diff' <<< "$AFTER")" -eq 21
+          grep -Fxq -- '- Expected: Not 4' <<< "$AFTER"
+          grep -Fxq -- '- Expected type: System.IO.FileInfo' <<< "$AFTER"
+          grep -Fxq -- '+ Actual count:   1' <<< "$AFTER"
+          grep -Fxq -- '- Range:  (120 - 222)' <<< "$AFTER"
+          grep -Fxq -- '- Expected start: "paid"' <<< "$AFTER"
+          grep -Fxq -- '- Expected end: "pdf"' <<< "$AFTER"
+          grep -Fxq -- '- Regex: "^paid"' <<< "$AFTER"
+          grep -Fxq -- '- RegEx:  "^pending"' <<< "$AFTER"
+          grep -Fxq -- '- Not found:  42' <<< "$AFTER"
+          grep -Fxq -- '+ In:       [1, 2]' <<< "$AFTER"
+          grep -Fxq -- '- Unexpected: typeof(string)' <<< "$AFTER"
           for report in "$BEFORE" "$AFTER"; do
             grep -Fxq -- '- Expected: True' <<< "$report"
             grep -Fxq -- '+ Actual:   False' <<< "$report"
             grep -Fxq -- '- Expected: 222' <<< "$report"
             grep -Fxq -- '+ Actual:   111' <<< "$report"
             grep -Fq '<pre><code>Receipt must not be cancelled</code></pre>' <<< "$report"
+            grep -Fq '<pre><code>Assert.Throws() Failure: No exception was thrown' <<< "$report"
           done
