@@ -1,4 +1,5 @@
-name: CTRF #254 Highlight Comparison
+name: CTRF Native Assertion Verification
+run-name: CTRF native assertion formats against upstream
 
 on:
   workflow_dispatch:
@@ -10,124 +11,43 @@ jobs:
   compare:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-
     steps:
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          package-manager-cache: false
-
-      - name: Run demo tests once
-        env:
-          DEMO_SOURCE: |
-            import assert from 'node:assert/strict';
-            import { describe, it } from 'node:test';
-
-            describe('Checkout', () => {
-              it('keeps the quoted total', () => {
-                assert.deepStrictEqual(
-                  { order: { cents: 111, currency: 'USD' } },
-                  { order: { cents: 222, currency: 'USD' } },
-                );
-              });
-
-              it('reports a payment gateway timeout', () => {
-                throw new Error('Payment gateway request timed out');
-              });
-            });
-        run: |
-          mkdir -p ctrf-comparison
-          printf '%s\n' "$DEMO_SOURCE" > ctrf-comparison/checkout.test.mjs
-          status=0
-          node --test --test-reporter=junit \
-            --test-reporter-destination=ctrf-comparison/checkout.xml \
-            ctrf-comparison/checkout.test.mjs || status=$?
-          test "$status" -eq 1
-          test -s ctrf-comparison/checkout.xml
-          grep -q 'actual - expected' ctrf-comparison/checkout.xml
-          sha256sum ctrf-comparison/checkout.xml > ctrf-comparison/input.sha256
-
-      - name: Generate upstream report
-        id: upstream
+      - uses: actions/checkout@v7
+      - name: Verify the shared fixture
+        run: echo 'e8869e0ceb3b4275c88a046f04e456707ab3dd0291189c68882c19862ec5ac1a  ctrf-254-native-assertion-fixture.json' | sha256sum --check
+      - name: Show original report
+        id: original
         uses: ctrf-io/github-test-reporter@b7baedfdf0c609b4643b8b259fda568591eae9b3
         with:
-          report-path: './ctrf-comparison/checkout.xml'
+          report-path: './ctrf-254-native-assertion-fixture.json'
           failed-folded-report: true
-          summary: true
-          title: 'Before · upstream'
-          exit-on-fail: false
-          integrations-config: '{"junit-to-ctrf":{"enabled":true,"action":"convert"}}'
-
-      - name: Generate Shiki report
-        id: shiki
-        uses: Doffin-azure/github-test-reporter@ac6b1cb4e5c754fd192cb77800838dfa9655a338
+          annotate: false
+          title: 'Before - upstream'
+      - name: Show native assertion report
+        id: native
+        uses: Doffin-azure/github-test-reporter@58b40da8a1717cd8aa761a139d0f954b6424d5c0
         with:
-          report-path: './ctrf-comparison/checkout.xml'
+          report-path: './ctrf-254-native-assertion-fixture.json'
           failed-folded-report: true
-          summary: true
-          title: 'After · Shiki'
-          exit-on-fail: false
-          integrations-config: '{"junit-to-ctrf":{"enabled":true,"action":"convert"}}'
-
-      - name: Save a browser-ready comparison
+          annotate: false
+          title: 'After - native assertions'
+      - name: Verify report Markdown
         env:
-          UPSTREAM_SUMMARY: ${{ steps.upstream.outputs.summary }}
-          SHIKI_SUMMARY: ${{ steps.shiki.outputs.summary }}
-          COMPARE_SOURCE: |
-            import assert from 'node:assert/strict';
-            import { writeFileSync } from 'node:fs';
-
-            const { UPSTREAM_SUMMARY: before, SHIKI_SUMMARY: after } = process.env;
-            function reportTable(summary) {
-              const table = summary?.match(/<table>[\s\S]*?<\/table>/)?.[0];
-              assert.ok(table, 'The Action did not emit its folded failures table');
-              assert.equal((table.match(/<details>/g) ?? []).length, 2);
-              return table.replaceAll('<details>', '<details open>');
-            }
-
-            const upstream = reportTable(before);
-            const shiki = reportTable(after);
-            assert.doesNotMatch(upstream, /class="shiki/);
-            assert.match(shiki, /color:#22863A">\+ +cents: 111/);
-            assert.match(shiki, /color:#B31D28">- +cents: 222/);
-            assert.match(shiki, /<pre><code>Payment gateway request timed out<\/code><\/pre>/);
-            writeFileSync('ctrf-comparison/before.md', before);
-            writeFileSync('ctrf-comparison/after.md', after);
-            writeFileSync('ctrf-comparison/comparison.html', `<!doctype html>
-            <html lang="en">
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>CTRF #254 · Before and after</title>
-            <style>
-              body { max-width: 76rem; margin: 2rem auto; padding: 0 1rem; font: 15px system-ui, sans-serif; color: #24292f; }
-              main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-              section { min-width: 0; padding: 1rem; border: 1px solid #d0d7de; border-radius: .5rem; }
-              h2 { margin-top: 0; }
-              table { width: 100%; table-layout: fixed; }
-              th, td { text-align: left; padding: .35rem 0; }
-              pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f6f8fa; padding: .7rem; }
-              @media (max-width: 680px) { main { grid-template-columns: 1fr; } }
-            </style>
-            <h1>CTRF #254 · Before and after</h1>
-            <p>Both reports used the same Node.js test output. Compare the 111 and 222 lines in the first failure.</p>
-            <main>
-              <section><h2>Before · upstream</h2>${upstream}</section>
-              <section><h2>After · Shiki</h2>${shiki}</section>
-            </main>
-            </html>`);
+          ORIGINAL: ${{ steps.original.outputs.summary }}
+          NATIVE: ${{ steps.native.outputs.summary }}
         run: |
-          sha256sum --check ctrf-comparison/input.sha256
-          printf '%s\n' "$COMPARE_SOURCE" | node --input-type=module
-
-      - name: Upload comparison
-        uses: actions/upload-artifact@v7
-        with:
-          name: ctrf-254-comparison
-          path: |
-            ctrf-comparison/comparison.html
-            ctrf-comparison/before.md
-            ctrf-comparison/after.md
-            ctrf-comparison/checkout.xml
-            ctrf-comparison/input.sha256
-          if-no-files-found: error
+          set -euo pipefail
+          echo 'e8869e0ceb3b4275c88a046f04e456707ab3dd0291189c68882c19862ec5ac1a  ctrf-254-native-assertion-fixture.json' | sha256sum --check
+          if grep -Eq '^```(diff|python)$' <<< "$ORIGINAL"; then
+            exit 1
+          fi
+          grep -Fxq '```python' <<< "$NATIVE"
+          grep -Fxq 'assert not True' <<< "$NATIVE"
+          grep -Fxq -- "-     'mode': 'expected'," <<< "$NATIVE"
+          grep -Fxq -- "+     'mode': 'received'," <<< "$NATIVE"
+          grep -Fxq -- '- expected: <paid <receipt>>' <<< "$NATIVE"
+          grep -Fxq -- '+ but was: <pending <receipt>>' <<< "$NATIVE"
+          grep -Fxq -- '- Expected: 222' <<< "$NATIVE"
+          grep -Fxq -- '+ Actual:   111' <<< "$NATIVE"
+          grep -Fq '<pre><code>Expected: config loaded' <<< "$NATIVE"
+          grep -Fq '<pre><code>Payment gateway request timed out</code></pre>' <<< "$NATIVE"
