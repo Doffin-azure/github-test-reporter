@@ -70,3 +70,46 @@ it.each([
 	expect(output).toContain('data-assertion-role="actual"');
 	expect(output).not.toContain("<value>");
 });
+
+it.each([
+	"assert 111 == 222",
+	"assert False",
+	"AssertionError: assert 'x' in ['y']",
+	"assert None is not None",
+	"assert 0",
+	"assert not True",
+])("applies Python grammar to %j", (message) => {
+	expect(render(message)).toMatch(/<span style="color:[^"]+">assert<\/span>/);
+});
+
+it("colors pytest diff lines and keeps the original characters", () => {
+	const message =
+		"AssertionError: assert actual == expected\n  Full diff: (-: missing in left side, +: extra in left side)\n  - expected\n  ?   ^\n  + actual";
+	const output = render(message);
+	expect(output).toContain('style="color:#B31D28"><span>  - expected');
+	expect(output).toContain('style="color:#22863A"><span>  + actual');
+	expect(output).toContain('style="color:#E36209"><span>  ?   ^');
+	expect(
+		output.match(/<code>([\s\S]*?)<\/code>/)?.[1].replace(/<[^>]+>/g, ""),
+	).toBe(message);
+});
+
+it.each([
+	"Request timed out",
+	"Setup log\n+ starting the server\n- stopping the server",
+	"+ actual - expected\nNo difference recorded",
+	"Expected: config loaded\nActual: timeout",
+	"Assert.Equal() Failure: Values differ\nExpected: 222",
+])("leaves %j as plain text", (message) => {
+	expect(render(message)).not.toContain('class="shiki');
+});
+
+it("leaves a standalone question mark uncolored", () => {
+	expect(render("assert False\n\n  ?   ^")).not.toContain("#E36209");
+});
+
+it("keeps placeholders for missing diagnostics", () => {
+	const output = render();
+	expect(output).toContain("<pre><code>No message available</code></pre>");
+	expect(output).toContain("<pre><code>No trace available</code></pre>");
+});
