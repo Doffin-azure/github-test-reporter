@@ -2,7 +2,19 @@ import { fenceAssertionCode } from "./assertion-code.js";
 
 const junitValues =
 	/^([^\n]*? ==> )?(expected: <[^\n]*?>) (but was: <[^\n]*>)$/;
-const xunitFailure = /^Assert\.(?:Equal|True|False)\(\) Failure(?::|$)/;
+const xunitFailure = /^Assert\.[A-Za-z][A-Za-z0-9]*\(\) Failure(?::|$)/;
+const xunitComparisons = [
+	[/^Expected:[ \t]+/, /^Actual:[ \t]+/],
+	[/^Expected type:[ \t]+/, /^Actual type:[ \t]+/],
+	[/^Expected count:[ \t]+/, /^Actual count:[ \t]+/],
+	[/^Range:[ \t]+/, /^Actual:[ \t]+/],
+	[/^Expected (?:start|end):[ \t]+/, /^String:[ \t]+/],
+	[/^Regex:[ \t]+/, /^Value:[ \t]+/],
+	[/^RegEx:[ \t]+/, /^String:[ \t]+/],
+	[/^Not found:[ \t]+/, /^(?:Collection|Keys|Set|Memory|Span|String):[ \t]+/],
+	[/^Expected:[ \t]+/, /^(?:Collection|In):[ \t]+/],
+	[/^Unexpected:[ \t]+/, /^Actual:[ \t]+/],
+] as const;
 
 export function formatAssertionValues(lines: string[]): string | undefined {
 	const first = lines.findIndex((line) => line.trim() !== "");
@@ -19,14 +31,19 @@ export function formatAssertionValues(lines: string[]): string | undefined {
 	}
 
 	if (!xunitFailure.test(lines[first])) return undefined;
-	const expected = lines.findIndex((line) => /^Expected:[ \t]+/.test(line));
-	const actual = lines.findIndex((line) => /^Actual:[ \t]+/.test(line));
-	if (expected <= first || actual <= expected) return undefined;
+	const body = lines.slice(first + 1);
+	for (const [expectedField, actualField] of xunitComparisons) {
+		const expected = body.findIndex((line) => expectedField.test(line));
+		const actual = body.findIndex((line) => actualField.test(line));
+		if (expected === -1 || actual === -1) continue;
 
-	const diff = lines.map((line, index) => {
-		if (index === expected) return `- ${line}`;
-		if (index === actual) return `+ ${line}`;
-		return line;
-	});
-	return fenceAssertionCode("diff", diff.join("\n"));
+		body[expected] = `- ${body[expected]}`;
+		body[actual] = `+ ${body[actual]}`;
+		return fenceAssertionCode(
+			"diff",
+			[...lines.slice(0, first + 1), ...body].join("\n"),
+		);
+	}
+
+	return undefined;
 }
