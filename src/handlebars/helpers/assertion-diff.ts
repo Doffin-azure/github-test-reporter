@@ -1,5 +1,6 @@
 import { stripAnsi } from "../../ctrf/helpers.js";
 import { fenceAssertionCode } from "./assertion-code.js";
+import { formatPytestAssertion } from "./assertion-pytest.js";
 
 const nodeLegend =
 	/^\+ actual - expected(?:[ \t]+(?:\.\.\.|…) Lines skipped)?$/;
@@ -18,7 +19,7 @@ export function formatAssertionDiff(message: unknown): string | undefined {
 			(expectedLegend.test(line) &&
 				receivedLegend.test(lines[index + 1] ?? "")),
 	);
-	if (legend === -1) return undefined;
+	if (legend === -1) return formatPytestAssertion(lines);
 
 	const body = legend + (nodeLegend.test(lines[legend]) ? 1 : 2);
 	if (!lines.slice(body).some((line) => change.test(line))) return undefined;
