@@ -1,4 +1,5 @@
 import { stripAnsi } from "../../ctrf/helpers.js";
+import { fenceAssertionCode } from "./assertion-code.js";
 
 const nodeLegend =
 	/^\+ actual - expected(?:[ \t]+(?:\.\.\.|…) Lines skipped)?$/;
@@ -22,11 +23,5 @@ export function formatAssertionDiff(message: unknown): string | undefined {
 	const body = legend + (nodeLegend.test(lines[legend]) ? 1 : 2);
 	if (!lines.slice(body).some((line) => change.test(line))) return undefined;
 
-	// Prevent backticks in the original assertion from closing the code block.
-	let fenceLength = 3;
-	for (const [run] of text.matchAll(/`{3,}/g)) {
-		fenceLength = Math.max(fenceLength, run.length + 1);
-	}
-	const fence = "`".repeat(fenceLength);
-	return `${fence}diff\n${text}\n${fence}`;
+	return fenceAssertionCode("diff", text);
 }
