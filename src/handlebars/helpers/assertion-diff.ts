@@ -4,6 +4,7 @@ import {
 	getAssertionHighlighter,
 	isDiffChange,
 } from "./assertion-highlighter.js";
+import { renderAssertionLabels } from "./assertion-labels.js";
 
 const nodeLegend =
 	/^\+ actual - expected(?:[ \t]+(?:\.\.\.|…) Lines skipped)?$/;
@@ -21,7 +22,7 @@ export function renderAssertionDiff(message: unknown): string | undefined {
 			(expectedLegend.test(line) &&
 				receivedLegend.test(lines[index + 1] ?? "")),
 	);
-	if (legendIndex === -1) return undefined;
+	if (legendIndex === -1) return renderAssertionLabels(text);
 
 	const highlighter = getAssertionHighlighter();
 	const legendLength = nodeLegend.test(lines[legendIndex]) ? 1 : 2;
