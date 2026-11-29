@@ -1,0 +1,49 @@
+{
+  "results": {
+    "tool": {
+      "name": "xUnit.net"
+    },
+    "summary": {
+      "tests": 5,
+      "failed": 5,
+      "passed": 0,
+      "skipped": 0,
+      "pending": 0,
+      "other": 0,
+      "start": 0,
+      "stop": 0
+    },
+    "tests": [
+      {
+        "name": "ReceiptIsReadyWithContext",
+        "status": "failed",
+        "duration": 0,
+        "message": "Receipt must be paid"
+      },
+      {
+        "name": "ReceiptIsNotCancelledWithContext",
+        "status": "failed",
+        "duration": 0,
+        "message": "Receipt must not be cancelled"
+      },
+      {
+        "name": "ReceiptIsNotCancelled",
+        "status": "failed",
+        "duration": 2,
+        "message": "Assert.False() Failure\r\nExpected: False\r\nActual:   True"
+      },
+      {
+        "name": "ReceiptHasExpectedTotal",
+        "status": "failed",
+        "duration": 3,
+        "message": "Assert.Equal() Failure: Values differ\r\nExpected: 222\r\nActual:   111"
+      },
+      {
+        "name": "ReceiptIsReady",
+        "status": "failed",
+        "duration": 0,
+        "message": "Assert.True() Failure\r\nExpected: True\r\nActual:   False"
+      }
+    ]
+  }
+}
