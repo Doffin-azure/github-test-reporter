@@ -33,7 +33,7 @@ import {
 	stripAnsiHelper,
 } from "./ansi.js";
 import { reverseArray, sliceArrayHelper } from "./array.js";
-import { formatAssertionDiff } from "./assertion-diff.js";
+import { formatAssertionMessage } from "./assertion-diff.js";
 import { addHelper } from "./math.js";
 
 export function registerAllHelpers(): void {
@@ -48,7 +48,7 @@ export function registerAllHelpers(): void {
 	formatDurationMsToHumanHelper();
 	formatMessageHelper();
 	formatMessagePreCodeHelper();
-	Handlebars.registerHelper("formatAssertionDiff", formatAssertionDiff);
+	Handlebars.registerHelper("formatAssertionMessage", formatAssertionMessage);
 	LimitFailedTests();
 	moreThanHelper();
 	sortTestsByFlakyRateHelper();

@@ -12,9 +12,9 @@
         <td>
           <details>
             <summary>{{getCtrfEmoji "failed"}} {{name}}</summary>
-            {{#with (formatAssertionDiff message) as |diffBlock|}}
+            {{#with (formatAssertionMessage message) as |messageBlock|}}
 
-{{{diffBlock}}}
+{{{messageBlock}}}
 
             {{else}}
             <pre><code>{{#if message}}{{formatTestMessagePreCode message true}}{{else}}No message available{{/if}}</code></pre>
