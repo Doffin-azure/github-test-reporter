@@ -2,7 +2,7 @@ import { fenceAssertionCode } from "./assertion-code.js";
 
 const junitValues =
 	/^([^\n]*? ==> )?(expected: <[^\n]*?>) (but was: <[^\n]*>)$/;
-const xunitFailure = /^Assert\.(?:Equal|True)\(\) Failure(?::|$)/;
+const xunitFailure = /^Assert\.(?:Equal|True|False)\(\) Failure(?::|$)/;
 
 export function formatAssertionValues(lines: string[]): string | undefined {
 	const first = lines.findIndex((line) => line.trim() !== "");
