@@ -1,5 +1,5 @@
-name: CTRF xUnit Assert.True Verification
-run-name: Compare native highlighting on a local xUnit report
+name: CTRF xUnit Assert.False Verification
+run-name: Compare Assert.False highlighting on a local xUnit report
 
 on:
   workflow_dispatch:
@@ -14,23 +14,23 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Record the input checksum
-        run: sha256sum ctrf-254-xunit-local.json > xunit-input.sha256
+        run: sha256sum ctrf-254-xunit-false-local.json > xunit-input.sha256
       - name: Show before report
         id: before
-        uses: Doffin-azure/github-test-reporter@58b40da8a1717cd8aa761a139d0f954b6424d5c0
-        with:
-          report-path: './ctrf-254-xunit-local.json'
-          failed-folded-report: true
-          annotate: false
-          title: 'Before - Assert.Equal only'
-      - name: Show after report
-        id: after
         uses: Doffin-azure/github-test-reporter@c43428267821cbb11c7a74b7284753a88bf31266
         with:
-          report-path: './ctrf-254-xunit-local.json'
+          report-path: './ctrf-254-xunit-false-local.json'
           failed-folded-report: true
           annotate: false
-          title: 'After - Assert.Equal and Assert.True'
+          title: 'Before - Assert.Equal and Assert.True'
+      - name: Show after report
+        id: after
+        uses: Doffin-azure/github-test-reporter@d0c12c8338a3cd352b2eef6383c0cd7d8298ec87
+        with:
+          report-path: './ctrf-254-xunit-false-local.json'
+          failed-folded-report: true
+          annotate: false
+          title: 'After - includes Assert.False'
       - name: Check both reports
         env:
           BEFORE: ${{ steps.before.outputs.summary }}
@@ -38,11 +38,13 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum --check xunit-input.sha256
-          grep -Fq '<pre><code>Assert.True() Failure' <<< "$BEFORE"
-          grep -Fxq -- '- Expected: True' <<< "$AFTER"
-          grep -Fxq -- '+ Actual:   False' <<< "$AFTER"
+          grep -Fq '<pre><code>Assert.False() Failure' <<< "$BEFORE"
+          grep -Fxq -- '- Expected: False' <<< "$AFTER"
+          grep -Fxq -- '+ Actual:   True' <<< "$AFTER"
           for report in "$BEFORE" "$AFTER"; do
+            grep -Fxq -- '- Expected: True' <<< "$report"
+            grep -Fxq -- '+ Actual:   False' <<< "$report"
             grep -Fxq -- '- Expected: 222' <<< "$report"
             grep -Fxq -- '+ Actual:   111' <<< "$report"
-            grep -Fq '<pre><code>Receipt must be paid</code></pre>' <<< "$report"
+            grep -Fq '<pre><code>Receipt must not be cancelled</code></pre>' <<< "$report"
           done
