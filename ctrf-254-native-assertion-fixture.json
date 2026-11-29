@@ -1,0 +1,97 @@
+{
+  "results": {
+    "tool": {
+      "name": "junit-to-ctrf"
+    },
+    "summary": {
+      "tests": 13,
+      "passed": 0,
+      "failed": 13,
+      "skipped": 0,
+      "pending": 0,
+      "other": 0,
+      "start": 0,
+      "stop": 0
+    },
+    "tests": [
+      {
+        "name": "checkoutReceiptState()",
+        "status": "failed",
+        "duration": 15,
+        "message": "checkout receipt status ==> expected: <paid <receipt>> but was: <pending <receipt>>"
+      },
+      {
+        "name": "test_string_diff",
+        "status": "failed",
+        "duration": 1,
+        "message": "AssertionError: assert 'start\\nstable\\nreceived value\\nend' == 'start\\nstable\\nexpected value\\nend'\n  \n    start\n    stable\n  - expected value\n  + received value\n    end"
+      },
+      {
+        "name": "test_dictionary_diff",
+        "status": "failed",
+        "duration": 1,
+        "message": "AssertionError: assert {'mode': 'received', 'unchanged': True} == {'mode': 'expected', 'unchanged': True}\n  \n  Common items:\n  {'unchanged': True}\n  Differing items:\n  {'mode': 'received'} != {'mode': 'expected'}\n  \n  Full diff: (-: missing in left side, +: extra in left side)\n    {\n  -     'mode': 'expected',\n  ?              ^^^  ^\n  +     'mode': 'received',\n  ?              ^  ^^^\n        'unchanged': True,\n    }"
+      },
+      {
+        "name": "test_truthiness",
+        "status": "failed",
+        "duration": 0,
+        "message": "assert 0"
+      },
+      {
+        "name": "test_negated_truthiness",
+        "status": "failed",
+        "duration": 0,
+        "message": "assert not True"
+      },
+      {
+        "name": "test_value_comparison",
+        "status": "failed",
+        "duration": 0,
+        "message": "assert 111 == 222"
+      },
+      {
+        "name": "test_bool_assertion",
+        "status": "failed",
+        "duration": 0,
+        "message": "assert False"
+      },
+      {
+        "name": "test_membership",
+        "status": "failed",
+        "duration": 0,
+        "message": "AssertionError: assert 'x' in ['y']"
+      },
+      {
+        "name": "test_identity",
+        "status": "failed",
+        "duration": 0,
+        "message": "assert None is not None"
+      },
+      {
+        "name": "checkout preserves the quoted total",
+        "status": "failed",
+        "duration": 1,
+        "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    order: {\n+     cents: 111,\n-     cents: 222,\n      currency: 'USD'\n    }\n  }"
+      },
+      {
+        "name": "checkout handles a payment gateway timeout",
+        "status": "failed",
+        "duration": 0,
+        "message": "Payment gateway request timed out"
+      },
+      {
+        "name": "xUnit — separate expected and actual",
+        "status": "failed",
+        "duration": 1,
+        "message": "Assert.Equal() Failure: Values differ\nExpected: 222\nActual:   111"
+      },
+      {
+        "name": "Ordinary diagnostic labels",
+        "status": "failed",
+        "duration": 1,
+        "message": "Expected: config loaded\nActual: timeout"
+      }
+    ]
+  }
+}
