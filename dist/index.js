@@ -241350,7 +241350,7 @@ ${fenceAssertionCode("diff", diff)}`;
 // src/handlebars/helpers/assertion-values.ts
 init_cjs_globals();
 var junitValues = /^([^\n]*? ==> )?(expected: <[^\n]*?>) (but was: <[^\n]*>)$/;
-var xunitEqual = /^Assert\.Equal\(\) Failure(?::|$)/;
+var xunitFailure = /^Assert\.(?:Equal|True)\(\) Failure(?::|$)/;
 function formatAssertionValues(lines) {
   const first = lines.findIndex((line) => line.trim() !== "");
   if (first === -1) return void 0;
@@ -241361,7 +241361,7 @@ function formatAssertionValues(lines) {
     const tail = lines.slice(first + 1);
     return fenceAssertionCode("diff", [diff2, ...tail].join("\n"));
   }
-  if (!xunitEqual.test(lines[first])) return void 0;
+  if (!xunitFailure.test(lines[first])) return void 0;
   const expected = lines.findIndex((line) => /^Expected:[ \t]+/.test(line));
   const actual = lines.findIndex((line) => /^Actual:[ \t]+/.test(line));
   if (expected <= first || actual <= expected) return void 0;
