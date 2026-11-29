@@ -41,3 +41,32 @@ it("colors a real Node assertion and retains its trace", () => {
 	expect(output).toContain('<span style="color:#B31D28">-   id: 222');
 	expect(output).toContain("<pre><code>at example (test.ts:3:1)</code></pre>");
 });
+
+it.each(["+   id: 111", "-   id: 222"])(
+	"colors one-sided diffs: %s",
+	(line) => {
+		expect(render(`+ actual - expected\n\n${line}`)).toContain('class="shiki');
+	},
+);
+
+it("applies the diff grammar to Jest messages and escapes markup", () => {
+	const output = render(
+		"- Expected\n+ Received\n\n- <em>old</em>\n+ <b>new</b>",
+	);
+	expect(output).toContain('class="shiki');
+	expect(output).toMatch(/(?:&lt;|&#x3C;)b/);
+	expect(output).not.toMatch(/<em>|<b>/);
+});
+
+it.each([
+	["JUnit", "response ==> expected: <new <value>> but was: <old <value>>"],
+	[
+		"xUnit",
+		'Assert.Equal() Failure: Strings differ\nExpected: "old"\n  ↓ (pos 0)\nActual:   "new"',
+	],
+])("colors %s expected and actual values", (_name, message) => {
+	const output = render(message);
+	expect(output).toContain('data-assertion-role="expected"');
+	expect(output).toContain('data-assertion-role="actual"');
+	expect(output).not.toContain("<value>");
+});
