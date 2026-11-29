@@ -2,7 +2,7 @@ import { fenceAssertionCode } from "./assertion-code.js";
 
 const junitValues =
 	/^([^\n]*? ==> )?(expected: <[^\n]*?>) (but was: <[^\n]*>)$/;
-const xunitEqual = /^Assert\.Equal\(\) Failure(?::|$)/;
+const xunitFailure = /^Assert\.(?:Equal|True)\(\) Failure(?::|$)/;
 
 export function formatAssertionValues(lines: string[]): string | undefined {
 	const first = lines.findIndex((line) => line.trim() !== "");
@@ -18,7 +18,7 @@ export function formatAssertionValues(lines: string[]): string | undefined {
 		return fenceAssertionCode("diff", [diff, ...tail].join("\n"));
 	}
 
-	if (!xunitEqual.test(lines[first])) return undefined;
+	if (!xunitFailure.test(lines[first])) return undefined;
 	const expected = lines.findIndex((line) => /^Expected:[ \t]+/.test(line));
 	const actual = lines.findIndex((line) => /^Actual:[ \t]+/.test(line));
 	if (expected <= first || actual <= expected) return undefined;
