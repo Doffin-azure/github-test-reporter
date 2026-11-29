@@ -4,8 +4,8 @@
       "name": "xUnit.net"
     },
     "summary": {
-      "tests": 5,
-      "failed": 5,
+      "tests": 24,
+      "failed": 24,
       "passed": 0,
       "skipped": 0,
       "pending": 0,
@@ -15,10 +15,58 @@
     },
     "tests": [
       {
+        "name": "CollectionContainsItem",
+        "status": "failed",
+        "duration": 1,
+        "message": "Assert.Contains() Failure: Item not found in collection\r\nCollection: [1, 2]\r\nNot found:  42"
+      },
+      {
+        "name": "ReceiptIsReady",
+        "status": "failed",
+        "duration": 0,
+        "message": "Assert.True() Failure\r\nExpected: True\r\nActual:   False"
+      },
+      {
+        "name": "ReferenceStartsWithPrefix",
+        "status": "failed",
+        "duration": 1,
+        "message": "Assert.StartsWith() Failure: String start does not match\r\nString:         \"pending receipt\"\r\nExpected start: \"paid\""
+      },
+      {
         "name": "ReceiptIsReadyWithContext",
         "status": "failed",
         "duration": 0,
         "message": "Receipt must be paid"
+      },
+      {
+        "name": "ValueHasExpectedType",
+        "status": "failed",
+        "duration": 0,
+        "message": "Assert.IsType() Failure: Value is not the exact type\r\nExpected: typeof(string)\r\nActual:   typeof(int)"
+      },
+      {
+        "name": "ExceptionHasExpectedType",
+        "status": "failed",
+        "duration": 0,
+        "message": "Assert.Throws() Failure: Exception type was not an exact match\r\nExpected: typeof(System.ArgumentException)\r\nActual:   typeof(System.InvalidOperationException)\r\n---- System.InvalidOperationException : Operation is not valid due to the current state of the object."
+      },
+      {
+        "name": "EquivalentCollectionContainsValue",
+        "status": "failed",
+        "duration": 2,
+        "message": "Assert.Equivalent() Failure: Collection value not found\r\nExpected: 42\r\nIn:       [1, 2]"
+      },
+      {
+        "name": "ValuesAreDifferent",
+        "status": "failed",
+        "duration": 2,
+        "message": "Assert.NotEqual() Failure: Values are equal\r\nExpected: Not 4\r\nActual:       4"
+      },
+      {
+        "name": "OneItemMatches",
+        "status": "failed",
+        "duration": 1,
+        "message": "Assert.Single() Failure: The collection did not contain any matching items\r\nExpected:   (predicate expression)\r\nCollection: [1, 2]"
       },
       {
         "name": "ReceiptIsNotCancelledWithContext",
@@ -27,22 +75,88 @@
         "message": "Receipt must not be cancelled"
       },
       {
+        "name": "ReceiptHasExpectedTotal",
+        "status": "failed",
+        "duration": 1,
+        "message": "Assert.Equal() Failure: Values differ\r\nExpected: 222\r\nActual:   111"
+      },
+      {
+        "name": "CancellationEventWasNotRaised",
+        "status": "failed",
+        "duration": 2,
+        "message": "Assert.NotRaisedAny() Failure: An unexpected event was raised\r\nUnexpected: typeof(string)\r\nActual:   An event was raised"
+      },
+      {
+        "name": "EquivalentMemberHasExpectedValue",
+        "status": "failed",
+        "duration": 1,
+        "message": "Assert.Equivalent() Failure: Mismatched value on member 'Total'\r\nExpected: 222\r\nActual:   111"
+      },
+      {
+        "name": "CollectionHasExpectedCount",
+        "status": "failed",
+        "duration": 1,
+        "message": "Assert.Collection() Failure: Mismatched item count\r\nCollection:     [1]\r\nExpected count: 2\r\nActual count:   1"
+      },
+      {
+        "name": "ReferenceEndsWithSuffix",
+        "status": "failed",
+        "duration": 0,
+        "message": "Assert.EndsWith() Failure: String end does not match\r\nString:       \"receipt.txt\"\r\nExpected end: \"pdf\""
+      },
+      {
         "name": "ReceiptIsNotCancelled",
         "status": "failed",
         "duration": 2,
         "message": "Assert.False() Failure\r\nExpected: False\r\nActual:   True"
       },
       {
-        "name": "ReceiptHasExpectedTotal",
+        "name": "ReferenceMatchesPattern",
         "status": "failed",
-        "duration": 3,
-        "message": "Assert.Equal() Failure: Values differ\r\nExpected: 222\r\nActual:   111"
+        "duration": 1,
+        "message": "Assert.Matches() Failure: Pattern not found in value\r\nRegex: \"^paid\"\r\nValue: \"pending receipt\""
       },
       {
-        "name": "ReceiptIsReady",
+        "name": "StringValuesMatch",
         "status": "failed",
         "duration": 0,
-        "message": "Assert.True() Failure\r\nExpected: True\r\nActual:   False"
+        "message": "Assert.Equal() Failure: Strings differ\r\n            \u2193 (pos 1)\r\nExpected: \"paid receipt\"\r\nActual:   \"pending receipt\"\r\n            \u2191 (pos 1)"
+      },
+      {
+        "name": "ReferenceAvoidsPattern",
+        "status": "failed",
+        "duration": 0,
+        "message": "Assert.DoesNotMatch() Failure: Match found\r\n         \u2193 (pos 0)\r\nString: \"pending receipt\"\r\nRegEx:  \"^pending\""
+      },
+      {
+        "name": "EquivalentValueHasExpectedType",
+        "status": "failed",
+        "duration": 1,
+        "message": "Assert.Equivalent() Failure: Types did not match\r\nExpected type: System.IO.FileInfo\r\nActual type:   System.IO.DirectoryInfo"
+      },
+      {
+        "name": "ObjectIsNull",
+        "status": "failed",
+        "duration": 1,
+        "message": "Assert.Null() Failure: Value is not null\r\nExpected: null\r\nActual:   Object { }"
+      },
+      {
+        "name": "ReceiptContainsText",
+        "status": "failed",
+        "duration": 4,
+        "message": "Assert.Contains() Failure: Sub-string not found\r\nString:    \"pending receipt\"\r\nNot found: \"paid\""
+      },
+      {
+        "name": "TotalIsWithinRange",
+        "status": "failed",
+        "duration": 0,
+        "message": "Assert.InRange() Failure: Value not in range\r\nRange:  (120 - 222)\r\nActual: 111"
+      },
+      {
+        "name": "ExpectedExceptionWasNeverThrown",
+        "status": "failed",
+        "duration": 1,
+        "message": "Assert.Throws() Failure: No exception was thrown\r\nExpected: typeof(System.ArgumentException)"
       }
     ]
   }
