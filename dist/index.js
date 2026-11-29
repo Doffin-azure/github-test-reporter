@@ -241350,27 +241350,43 @@ ${fenceAssertionCode("diff", diff)}`;
 // src/handlebars/helpers/assertion-values.ts
 init_cjs_globals();
 var junitValues = /^([^\n]*? ==> )?(expected: <[^\n]*?>) (but was: <[^\n]*>)$/;
-var xunitFailure = /^Assert\.(?:Equal|True|False)\(\) Failure(?::|$)/;
+var xunitFailure = /^Assert\.[A-Za-z][A-Za-z0-9]*\(\) Failure(?::|$)/;
+var xunitComparisons = [
+  [/^Expected:[ \t]+/, /^Actual:[ \t]+/],
+  [/^Expected type:[ \t]+/, /^Actual type:[ \t]+/],
+  [/^Expected count:[ \t]+/, /^Actual count:[ \t]+/],
+  [/^Range:[ \t]+/, /^Actual:[ \t]+/],
+  [/^Expected (?:start|end):[ \t]+/, /^String:[ \t]+/],
+  [/^Regex:[ \t]+/, /^Value:[ \t]+/],
+  [/^RegEx:[ \t]+/, /^String:[ \t]+/],
+  [/^Not found:[ \t]+/, /^(?:Collection|Keys|Set|Memory|Span|String):[ \t]+/],
+  [/^Expected:[ \t]+/, /^(?:Collection|In):[ \t]+/],
+  [/^Unexpected:[ \t]+/, /^Actual:[ \t]+/]
+];
 function formatAssertionValues(lines) {
   const first = lines.findIndex((line) => line.trim() !== "");
   if (first === -1) return void 0;
   const junit = junitValues.exec(lines[first]);
   if (junit) {
-    const [, context5, expected2, actual2] = junit;
-    const diff2 = [context5?.trimEnd(), `- ${expected2}`, `+ ${actual2}`].filter(Boolean).join("\n");
+    const [, context5, expected, actual] = junit;
+    const diff = [context5?.trimEnd(), `- ${expected}`, `+ ${actual}`].filter(Boolean).join("\n");
     const tail = lines.slice(first + 1);
-    return fenceAssertionCode("diff", [diff2, ...tail].join("\n"));
+    return fenceAssertionCode("diff", [diff, ...tail].join("\n"));
   }
   if (!xunitFailure.test(lines[first])) return void 0;
-  const expected = lines.findIndex((line) => /^Expected:[ \t]+/.test(line));
-  const actual = lines.findIndex((line) => /^Actual:[ \t]+/.test(line));
-  if (expected <= first || actual <= expected) return void 0;
-  const diff = lines.map((line, index2) => {
-    if (index2 === expected) return `- ${line}`;
-    if (index2 === actual) return `+ ${line}`;
-    return line;
-  });
-  return fenceAssertionCode("diff", diff.join("\n"));
+  const body2 = lines.slice(first + 1);
+  for (const [expectedField, actualField] of xunitComparisons) {
+    const expected = body2.findIndex((line) => expectedField.test(line));
+    const actual = body2.findIndex((line) => actualField.test(line));
+    if (expected === -1 || actual === -1) continue;
+    body2[expected] = `- ${body2[expected]}`;
+    body2[actual] = `+ ${body2[actual]}`;
+    return fenceAssertionCode(
+      "diff",
+      [...lines.slice(0, first + 1), ...body2].join("\n")
+    );
+  }
+  return void 0;
 }
 
 // src/handlebars/helpers/assertion-diff.ts
