@@ -131128,7 +131128,7 @@ var require_no_conflict = __commonJS({
     "use strict";
     init_cjs_globals();
     exports2.__esModule = true;
-    exports2["default"] = function(Handlebars9) {
+    exports2["default"] = function(Handlebars10) {
       (function() {
         if (typeof globalThis === "object") return;
         Object.prototype.__defineGetter__("__magic__", function() {
@@ -131138,11 +131138,11 @@ var require_no_conflict = __commonJS({
         delete Object.prototype.__magic__;
       })();
       var $Handlebars = globalThis.Handlebars;
-      Handlebars9.noConflict = function() {
-        if (globalThis.Handlebars === Handlebars9) {
+      Handlebars10.noConflict = function() {
+        if (globalThis.Handlebars === Handlebars10) {
           globalThis.Handlebars = $Handlebars;
         }
-        return Handlebars9;
+        return Handlebars10;
       };
     };
     module.exports = exports2["default"];
@@ -160478,8 +160478,8 @@ var init_BetaToolRunner = __esm({
             if (message.role === "system") {
               applyToolChange(block, available);
             } else if (message.role === "assistant" && block.type === "compaction") {
-              for (const change of block.tool_changes ?? []) {
-                applyToolChange(change, available);
+              for (const change2 of block.tool_changes ?? []) {
+                applyToolChange(change2, available);
               }
             }
           }
@@ -160519,12 +160519,12 @@ var init_BetaToolRunner = __esm({
         __classPrivateFieldSet3(this, _BetaToolRunner_pendingToolChanges, [], "f");
       }, _BetaToolRunner_pendingToolChangesMessage = function _BetaToolRunner_pendingToolChangesMessage2() {
         const content = [];
-        for (const change of __classPrivateFieldGet3(this, _BetaToolRunner_pendingToolChanges, "f")) {
-          if (change.type === "removal") {
-            content.push({ type: "tool_removal", tool: { type: "tool_reference", name: change.name } });
+        for (const change2 of __classPrivateFieldGet3(this, _BetaToolRunner_pendingToolChanges, "f")) {
+          if (change2.type === "removal") {
+            content.push({ type: "tool_removal", tool: { type: "tool_reference", name: change2.name } });
             continue;
           }
-          const definition = toolDefinition(change.tool);
+          const definition = toolDefinition(change2.tool);
           content.push({ type: "tool_addition", tool: { type: "tool_definition", definition } });
         }
         return { role: "system", content };
@@ -238666,10 +238666,11 @@ function getJunitConvertOptions(config) {
 
 // src/handlebars/core.ts
 init_cjs_globals();
-var import_handlebars7 = __toESM(require_lib5(), 1);
+var import_handlebars8 = __toESM(require_lib5(), 1);
 
 // src/handlebars/helpers/index.ts
 init_cjs_globals();
+var import_handlebars6 = __toESM(require_lib5(), 1);
 
 // src/handlebars/helpers/string.ts
 init_cjs_globals();
@@ -241307,6 +241308,32 @@ function reverseArray() {
   });
 }
 
+// src/handlebars/helpers/assertion-diff.ts
+init_cjs_globals();
+var nodeLegend = /^\+ actual - expected(?:[ \t]+(?:\.\.\.|…) Lines skipped)?$/;
+var expectedLegend = /^- Expected(?:[ \t]+-[ \t]+\d+)?$/;
+var receivedLegend = /^\+ Received(?:[ \t]+\+[ \t]+\d+)?$/;
+var change = /^[+-][ \t]/;
+function formatAssertionDiff(message) {
+  if (typeof message !== "string") return void 0;
+  const text = stripAnsi(message).replace(/\r\n?/g, "\n");
+  const lines = text.split("\n");
+  const legend = lines.findIndex(
+    (line, index2) => nodeLegend.test(line) || expectedLegend.test(line) && receivedLegend.test(lines[index2 + 1] ?? "")
+  );
+  if (legend === -1) return void 0;
+  const body2 = legend + (nodeLegend.test(lines[legend]) ? 1 : 2);
+  if (!lines.slice(body2).some((line) => change.test(line))) return void 0;
+  let fenceLength = 3;
+  for (const [run2] of text.matchAll(/`{3,}/g)) {
+    fenceLength = Math.max(fenceLength, run2.length + 1);
+  }
+  const fence = "`".repeat(fenceLength);
+  return `${fence}diff
+${text}
+${fence}`;
+}
+
 // src/handlebars/helpers/math.ts
 init_cjs_globals();
 var import_handlebars5 = __toESM(require_lib5(), 1);
@@ -241333,6 +241360,7 @@ function registerAllHelpers() {
   formatDurationMsToHumanHelper();
   formatMessageHelper();
   formatMessagePreCodeHelper();
+  import_handlebars6.default.registerHelper("formatAssertionDiff", formatAssertionDiff);
   LimitFailedTests();
   moreThanHelper();
   sortTestsByFlakyRateHelper();
@@ -241650,7 +241678,7 @@ function convertApiUrlToHtml(apiUrl, placeholders = {}) {
 
 // node_modules/handlebars-helpers-ctrf/dist/index.js
 init_cjs_globals();
-var import_handlebars6 = __toESM(require_lib5(), 1);
+var import_handlebars7 = __toESM(require_lib5(), 1);
 
 // node_modules/handlebars-helpers-ctrf/dist/helper-registry.js
 init_cjs_globals();
@@ -247114,7 +247142,7 @@ registry.registerHelpers([
   ...timestampHelpers,
   ...urlHelpers
 ]);
-registry.loadHandlebars(import_handlebars6.default);
+registry.loadHandlebars(import_handlebars7.default);
 function loadHelpers(handlebarsInstance) {
   registry.loadHandlebars(handlebarsInstance);
 }
@@ -247125,13 +247153,13 @@ function generateMarkdown(templateSource, report) {
 }
 function compileTemplate(templateSource, data) {
   registerAllHelpers();
-  loadHelpers(import_handlebars7.default);
+  loadHelpers(import_handlebars8.default);
   const context5 = {
     ctrf: data.results,
     report: data,
     github: getAllGitHubContext()
   };
-  const template = import_handlebars7.default.compile(templateSource, {
+  const template = import_handlebars8.default.compile(templateSource, {
     preventIndent: true
   });
   return template(context5);
@@ -247960,12 +247988,12 @@ init_cjs_globals();
 init_cjs_globals();
 var import_web_api = __toESM(require_dist9(), 1);
 var import_webhook = __toESM(require_dist10(), 1);
-var import_handlebars8 = __toESM(require_lib5(), 1);
 var import_handlebars9 = __toESM(require_lib5(), 1);
 var import_handlebars10 = __toESM(require_lib5(), 1);
 var import_handlebars11 = __toESM(require_lib5(), 1);
 var import_handlebars12 = __toESM(require_lib5(), 1);
 var import_handlebars13 = __toESM(require_lib5(), 1);
+var import_handlebars14 = __toESM(require_lib5(), 1);
 var COLORS = {
   PASSED: "#36a64f",
   FAILED: "#FF0000",
@@ -251160,12 +251188,12 @@ var YargsParser = class {
 function combineAliases(aliases) {
   const aliasArrays = [];
   const combined = /* @__PURE__ */ Object.create(null);
-  let change = true;
+  let change2 = true;
   Object.keys(aliases).forEach(function(key) {
     aliasArrays.push([].concat(aliases[key], key));
   });
-  while (change) {
-    change = false;
+  while (change2) {
+    change2 = false;
     for (let i6 = 0; i6 < aliasArrays.length; i6++) {
       for (let ii2 = i6 + 1; ii2 < aliasArrays.length; ii2++) {
         const intersect = aliasArrays[i6].filter(function(v2) {
@@ -251174,7 +251202,7 @@ function combineAliases(aliases) {
         if (intersect.length) {
           aliasArrays[i6] = aliasArrays[i6].concat(aliasArrays[ii2]);
           aliasArrays.splice(ii2, 1);
-          change = true;
+          change2 = true;
           break;
         }
       }
